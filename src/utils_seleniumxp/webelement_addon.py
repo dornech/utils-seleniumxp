@@ -382,7 +382,7 @@ def get_css_selector(webelement: utils_seleniumxp._WebElement) -> str:
     return " > ".join(css_selector)
 
 # no mixin-object for WebElement -> direct settattr
-setattr(utils_seleniumxp._WebElement, "get_css_selector_from_xpath", get_css_selector)
+setattr(utils_seleniumxp._WebElement, "get_css_selector_from_xpath", get_css_selector_from_xpath)
 setattr(utils_seleniumxp._WebElement, "get_css_selector", get_css_selector)
 
 

@@ -103,7 +103,7 @@ def window_open_logger(webdriver: utils_seleniumxp._RemoteWebDriver) -> None:
         }
         """
 
-    utils_seleniumxp.wait4HTMLstable()
+    webdriver.wait4HTMLstable()
     webdriver.execute_script(script_wol)
 
 # enable/activate window.open logger
