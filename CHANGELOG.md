@@ -2,6 +2,18 @@
 
 
 
+## [v1.4.0](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.4.0)  (2026-11-29) 
+
+### Features
+
+- Implement interface for 3rd party 'smartwait' routines
+(['a9ad083'](https://github.com/dornech/utils-seleniumxp/commit/a9ad0830384b21bc7f15a5a781dd0a62472ffaf7))
+
+### Bug fixes
+
+- Minor corrections in windowopen_logger.py and webelement_addon.py
+(['f6837b9'](https://github.com/dornech/utils-seleniumxp/commit/f6837b9b324b3c5e0ae9422bd3cf8a9b9a450323))
+
 ## [v1.3.0](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.3.0)  (2026-11-09) 
 
 ### Features
@@ -30,6 +42,7 @@
 
 - Minor editorial changes
 (['b230351'](https://github.com/dornech/utils-seleniumxp/commit/b230351e380fc2fba338c37b37276b74c64ebb26))
+
 
 ## [v1.2.0](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.2.0)  (2026-09-29) 
 
