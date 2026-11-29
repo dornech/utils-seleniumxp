@@ -32,12 +32,6 @@ Webdriver extensions include:
 
 
 # TODO Dev:
-# - smartwait module -> implement in webdriver_addon
-# - restructure module for better maintainability (clearer structure, shorter module(s)
-#   - Mixin-class related stuff remains in webdriver_addon.py
-#   - webdriver subdirectory and submoduls for wait support, closepopup, element helpers / shadowDOM
-#   - from <module> import *
-#   - pilot with wait_helper
 # - find_element_frames -> loop across frames automatically?
 # - integrate new Selenium 4.x API functions
 #   - scroll from Actions-API (instead of script calling)
@@ -91,40 +85,40 @@ class _WebDriverMixin:
 
     # mixin for get_user_agent
     def get_user_agent(self) -> str:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return get_user_agent(self)
 
     # mixin for is_present / is_element_present
 
     def is_present(self, by: utils_seleniumxp.By, value: str, use_parsel: bool = True) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return is_present(self, by, value, use_parsel)
 
     def is_element_present(self, by: utils_seleniumxp.By, value: str, use_parsel: bool = True) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return is_present(self, by, value, use_parsel)
 
     # mixin for find_elements_optimized
     def find_elements_optimized(
         self, by: utils_seleniumxp.By, value: str, use_parsel: bool = True
     ) -> list[utils_seleniumxp._WebElement]:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_elements_optimized(self, by, value, use_parsel)
 
     # mixin for find_shadowroot, find_elements_shadowdom and find_element_shadowdom
 
     def find_root_shadowdom_simple(self, by: utils_seleniumxp.By, value: str) ->  utils_seleniumxp._ShadowRoot | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_root_shadowdom_simple(self, by, value)
 
     def find_root_shadowdom(self, locator_list: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator]) ->  utils_seleniumxp._ShadowRoot | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_root_shadowdom(self, locator_list)
 
     def find_elements_shadowdom_simple(
         self, by: utils_seleniumxp.By, value: str, shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement
     ) -> list[utils_seleniumxp._WebElement] | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_elements_shadowdom_simple(self, by, value, shadowroot)
 
     def find_elements_shadowdom(
@@ -133,13 +127,13 @@ class _WebDriverMixin:
         js_condition: str | None = None,
         shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None
     ) -> list[utils_seleniumxp._WebElement] | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_elements_shadowdom(self, locator_list, js_condition, shadowroot)
 
     def find_element_shadowdom_simple(
         self, by: utils_seleniumxp.By, value: str, shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement
     ) -> utils_seleniumxp._WebElement | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_element_shadowdom_simple(self, by, value, shadowroot)
 
     def find_element_shadowdom(
@@ -150,7 +144,7 @@ class _WebDriverMixin:
         raise_not_found: bool = False,
         raise_not_unique: bool = False
     ) -> utils_seleniumxp._WebElement | None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return find_element_shadowdom(self, locator_list, js_condition, shadowroot, raise_not_found, raise_not_unique)
 
     # mixin for is_present_shadowdom / is_element_present_shadowdom
@@ -161,7 +155,7 @@ class _WebDriverMixin:
         js_condition: str | None = None,
         shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None
     ) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return is_present_shadowdom(self, locator_list, js_condition, shadowroot)
 
     def is_element_present_shadowdom(
@@ -170,19 +164,19 @@ class _WebDriverMixin:
         js_condition: str | None = None,
         shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None
     ) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return is_present_shadowdom(self, locator_list, js_condition, shadowroot)
 
     # mixin for hover over element
     def hover_over_element(
         self, by: utils_seleniumxp.By, value: str, by_host: utils_seleniumxp.By | None = None, value_host: str | None = None
     ) -> None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         hover_over_element(self, by, value, by_host, value_host)
 
     # mixin for handle_alert
     def handle_alert(self, alerttext: str, accept: bool = False) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return handle_alert(self, alerttext, accept)
 
     # mixin for closepopup routines
@@ -196,7 +190,7 @@ class _WebDriverMixin:
         wait_iframe: float = 1,
         locator_shadowdomhost: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator] | None = None
     ) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return closepopup(self, locator_click, wait_click, check_click, locator_iframe, wait_iframe, locator_shadowdomhost)
 
     def closepopup_queueadd(
@@ -208,83 +202,83 @@ class _WebDriverMixin:
         wait_iframe: float = 1,
         locator_shadowdomhost: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator] | None = None
     ) -> None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         closepopup_queueadd(self, locator_click, wait_click, check_click, locator_iframe, wait_iframe, locator_shadowdomhost)
 
     def closepopup_queueprocessing(self, firstonly: bool = True) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return closepopup_queueprocessing(self, firstonly)
 
     # mixin for closewindows
     def closewindows(self, keepwindows: list) -> None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         closewindows(self, keepwindows)
 
     def close_windows(self, keepwindows: list) -> None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         closewindows(self, keepwindows)
 
     # mixin for window.open logger
 
     def window_open_logger(self) -> None:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return window_open_logger(self)
 
     def enable_wol(self) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return enable_wol(self)
 
     def disable_wol(self) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return disable_wol(self)
 
     def clear_wol(self) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return clear_wol(self)
 
     def last_logentry_wol(self) -> dict:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return last_logentry_wol(self)
 
     def log_wol(self) -> list[dict]:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return log_wol(self)
 
     def status_wol(self) -> dict:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return status_wol(self)
 
     # mixin for wait4AJAX, wait4HTMLstable and wait for DOM via DOM observer
 
     def wait4AJAX(self, timeout: int = 15, min_wait: float = 0.0) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return wait4AJAX(self, timeout, min_wait)
 
     def wait4HTMLstable(self, wait: float = 0.1, max_wait: float = 0.5) -> bool:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return wait4HTMLstable(self, wait, max_wait)
 
     def install_dom_observer(self):
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return install_dom_observer(self)
 
     def uninstall_dom_observer(self):
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return uninstall_dom_observer(self)
 
     def wait_for_dom_quiet(self, quiet_ms: int = 500, timeout: float = 15):
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return wait_for_dom_quiet(self, quiet_ms, timeout)
 
 
     # extended wait for page load - source from ObeytheTestingGoat
     def wait_for_page_load(self, timeout=10) -> contextlib.AbstractContextManager:
-        assert isinstance(self, utils_seleniumxp._RemoteWebDriver)
+        assert isinstance(self, utils_seleniumxp._WebDriver)
         return wait_for_page_load(self, timeout)
 
 
 # TypeVar for custom classes to help MyPy
-T = TypeVar("T", bound="utils_seleniumxp._RemoteWebDriver")
+T = TypeVar("T", bound="utils_seleniumxp._WebDriver")
 
 # mixin overlay for 3rd party extensions always mixed in
 def WebDriverMixedinOnly3rdParty(cls_webdriver: type[T]) -> type[T]:
@@ -295,10 +289,10 @@ def WebDriverMixedinOnly3rdParty(cls_webdriver: type[T]) -> type[T]:
     undetected_chromedriver.
 
     Args:
-        cls_webdriver (type[utils_seleniumxp._RemoteWebDriver]): base class
+        cls_webdriver (type[utils_seleniumxp._WebDriver]): base class
 
     Returns:
-        type[utils_seleniumxp._RemoteWebDriver]: custom webdriver class with mixin
+        type[utils_seleniumxp._WebDriver]: custom webdriver class with mixin
     """
 
     class WebDriverClassCustom(_RequestsSessionMixin, cls_webdriver):  # type: ignore[valid-type, misc]
@@ -315,10 +309,10 @@ def WebDriverMixedin(cls_webdriver: type[T]) -> type[T]:
     undetected_chromedriver.
 
     Args:
-        cls_webdriver (type[utils_seleniumxp._RemoteWebDriver]): base class
+        cls_webdriver (type[utils_seleniumxp._WebDriver]): base class
 
     Returns:
-        type[utils_seleniumxp._RemoteWebDriver]: custom webdriver class with mixin
+        type[utils_seleniumxp._WebDriver]: custom webdriver class with mixin
     """
 
     class WebDriverClassCustom(_WebDriverMixin, _RequestsSessionMixin, cls_webdriver):  # type: ignore[valid-type, misc]
@@ -364,12 +358,12 @@ class EventFiringWebDriverExtendedMixedin(utils_seleniumxp.eventfiring_addon.Eve
 # user agent
 
 # get user agent via JavaScript
-def get_user_agent(webdriver: utils_seleniumxp._RemoteWebDriver) -> str:
+def get_user_agent(webdriver: utils_seleniumxp._WebDriver) -> str:
     """
     get_user_agent - get user agent via javascript
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         str: user agent string
@@ -378,14 +372,14 @@ def get_user_agent(webdriver: utils_seleniumxp._RemoteWebDriver) -> str:
 
 # direct settattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "get_user_agent", get_user_agent)
+    setattr(utils_seleniumxp._WebDriver, "get_user_agent", get_user_agent)
 
 
 # element present
 
 # check if element is present
 def is_present(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     use_parsel: bool = True
@@ -398,7 +392,7 @@ def is_present(
     However, parsel can only be used for XPATH and CSS.
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type
         value (str): locator value
         use_parsel (bool, optional): flag to use parsel. Defaults to True.
@@ -422,7 +416,7 @@ def is_present(
             return True
 
 def is_element_present(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     use_parsel: bool = True
@@ -435,15 +429,15 @@ def is_element_present(
 # direct settattr instead of mixin-object but avoid name conflict
 # (not relevant for EventFiringWebDriver)
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "is_present", is_present)
-    setattr(utils_seleniumxp._RemoteWebDriver, "is_element_present", is_present)
+    setattr(utils_seleniumxp._WebDriver, "is_present", is_present)
+    setattr(utils_seleniumxp._WebDriver, "is_element_present", is_present)
 
 
 # find elements - optimized if not present
 
 # find elements optimized
 def find_elements_optimized(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     use_parsel: bool = True
@@ -452,7 +446,7 @@ def find_elements_optimized(
     find_elements_optimized - optimized find_elements using parsel
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type
         value (str): locator value
         use_parsel (bool, optional): flag to use parsel. Defaults to True.
@@ -472,14 +466,14 @@ def find_elements_optimized(
 # direct settattr instead of mixin-object but avoid name conflict
 # (not relevant for EventFiringWebDriver)
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_elements_optimized", find_elements_optimized)
+    setattr(utils_seleniumxp._WebDriver, "find_elements_optimized", find_elements_optimized)
 
 
 # hover over element
 
 # hover over element
 def hover_over_element(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     by_host: utils_seleniumxp.By | None = None,
@@ -489,7 +483,7 @@ def hover_over_element(
     hover_over_element - action chain to hover over element
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type
         value (str): locator value
         by_host (utils_seleniumxp.By, optional): locator type of shadowhost. Defaults to None.
@@ -507,18 +501,18 @@ def hover_over_element(
 # direct settattr instead of mixin-object but avoid name conflict
 # (not relevant for EventFiringWebDriver)
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "hover_over_element", hover_over_element)
+    setattr(utils_seleniumxp._WebDriver, "hover_over_element", hover_over_element)
 
 
 # alert handling
 
 # alert handler including check of alert text
-def handle_alert(webdriver: utils_seleniumxp._RemoteWebDriver, alerttext: str, accept: bool = False) -> bool:
+def handle_alert(webdriver: utils_seleniumxp._WebDriver, alerttext: str, accept: bool = False) -> bool:
     """
     handle_alert - handle alert
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         alerttext (str): alert text
         accept (bool, optional): accept yes or no. Defaults to False.
 
@@ -545,7 +539,7 @@ def handle_alert(webdriver: utils_seleniumxp._RemoteWebDriver, alerttext: str, a
 
 # direct settattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "handle_alert", handle_alert)
+    setattr(utils_seleniumxp._WebDriver, "handle_alert", handle_alert)
     setattr(utils_seleniumxp.eventfiring_addon.EventFiringWebDriverExtended, "handle_alert", handle_alert)
 
 
@@ -553,12 +547,12 @@ if not utils_seleniumxp.mixinactive:
 
 # close new windows opened by automatic downloads, ...
 # note: transfer value for parameter keepwindows as list even if a single handle !!!
-def closewindows(webdriver: utils_seleniumxp._RemoteWebDriver, keepwindows: list) -> None:
+def closewindows(webdriver: utils_seleniumxp._WebDriver, keepwindows: list) -> None:
     """
     closewindows - close windows except those in 'keeplist'
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         keepwindows (list): list with windows to keep
     """
 
@@ -573,12 +567,12 @@ def closewindows(webdriver: utils_seleniumxp._RemoteWebDriver, keepwindows: list
                 webdriver.close()
                 break
 
-def close_windows(webdriver: utils_seleniumxp._RemoteWebDriver, keepwindows: list) -> None:
+def close_windows(webdriver: utils_seleniumxp._WebDriver, keepwindows: list) -> None:
     """
     close_windows - close windows except those in 'keeplist'
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         keepwindows (list): list with windows to keep
     """
 
@@ -586,20 +580,20 @@ def close_windows(webdriver: utils_seleniumxp._RemoteWebDriver, keepwindows: lis
 
 # direct settattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "closewindows", closewindows)
-    setattr(utils_seleniumxp._RemoteWebDriver, "close_windows", closewindows)
+    setattr(utils_seleniumxp._WebDriver, "closewindows", closewindows)
+    setattr(utils_seleniumxp._WebDriver, "close_windows", closewindows)
 
 
 # extended wait for page load - readyState + AJAX-script
 
 # wait for AJAX script and readyState
 # first check if jQuery is active
-def wait4AJAX(webdriver: utils_seleniumxp._RemoteWebDriver, timeout: int = 10, min_wait: float = 0.5) -> bool:
+def wait4AJAX(webdriver: utils_seleniumxp._WebDriver, timeout: int = 10, min_wait: float = 0.5) -> bool:
     """
     wait4AJAX - wait routine checking jQuery.active via JavaScript and document.readyState
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         timeout (int): timeout
         min_wait (float, optional): minimum wait time. Defaults to 0.5.
 
@@ -608,7 +602,7 @@ def wait4AJAX(webdriver: utils_seleniumxp._RemoteWebDriver, timeout: int = 10, m
     """
 
     # check "smartwait" mode not used
-    if not getattr(webdriver, "_smartwait", None):
+    if getattr(webdriver, "_smartwait_mode", None) is not None:
         # check jQuery state
         starttime = time.time()
         timeoutscript = False
@@ -634,12 +628,12 @@ def wait4AJAX(webdriver: utils_seleniumxp._RemoteWebDriver, timeout: int = 10, m
         return False
 
 # wait for HTML, AJAX script and readyState
-def wait4HTMLstable(webdriver: utils_seleniumxp._RemoteWebDriver, wait: float = 0.1, max_wait: float = 0.5) -> bool:
+def wait4HTMLstable(webdriver: utils_seleniumxp._WebDriver, wait: float = 0.1, max_wait: float = 0.5) -> bool:
     """
     wait4HTMLstable - wait routine checking stability page source
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         wait (float, optional): wait between re-checks. Defaults to 0.1.
         max_wait (float, optional): timeout. Defaults to 0.5.
 
@@ -648,7 +642,7 @@ def wait4HTMLstable(webdriver: utils_seleniumxp._RemoteWebDriver, wait: float = 
     """
 
     # check "smartwait" mode not used
-    if not getattr(webdriver, "_smartwait", None):
+    if getattr(webdriver, "_smartwait_mode", None) is not None:
         # call "lower" level wait
         wait4AJAX(webdriver)
         HTMLprev = ""
@@ -667,7 +661,7 @@ def install_dom_observer(webdriver) -> None:
     install_dom_observer - inject javascript for dom observer
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
 
     script_dom_observer = """
@@ -701,7 +695,7 @@ def uninstall_dom_observer(webdriver) -> None:
     uninstall_dom_observer - uninstall dom observer
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
 
     script_dom_observer = """
@@ -719,7 +713,7 @@ def wait_for_dom_quiet(webdriver, quiet_ms: int = 500, timeout: float = 15) -> N
     wait_for_dom_quiet - wait for quiet DOM i.e. no DOM change within quiet period
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         quiet_ms (int): ms DOM should be quiet. Defaults to 500.
         timeout (float): timeout period. Defaults to 15
     """
@@ -732,17 +726,17 @@ def wait_for_dom_quiet(webdriver, quiet_ms: int = 500, timeout: float = 15) -> N
 
 # direct setattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "wait4AJAX", wait4AJAX)
-    setattr(utils_seleniumxp._RemoteWebDriver, "wait4HTMLstable", wait4HTMLstable)
-    setattr(utils_seleniumxp._RemoteWebDriver, "install_dom_observer", install_dom_observer)
-    setattr(utils_seleniumxp._RemoteWebDriver, "uninstall_dom_observer", uninstall_dom_observer)
-    setattr(utils_seleniumxp._RemoteWebDriver, "wait4DOMquiet", wait_for_dom_quiet)
-    setattr(utils_seleniumxp._RemoteWebDriver, "wait_for_dom_quiet", wait_for_dom_quiet)
+    setattr(utils_seleniumxp._WebDriver, "wait4AJAX", wait4AJAX)
+    setattr(utils_seleniumxp._WebDriver, "wait4HTMLstable", wait4HTMLstable)
+    setattr(utils_seleniumxp._WebDriver, "install_dom_observer", install_dom_observer)
+    setattr(utils_seleniumxp._WebDriver, "uninstall_dom_observer", uninstall_dom_observer)
+    setattr(utils_seleniumxp._WebDriver, "wait4DOMquiet", wait_for_dom_quiet)
+    setattr(utils_seleniumxp._WebDriver, "wait_for_dom_quiet", wait_for_dom_quiet)
 
 
 # extended wait for page load - source from ObeyTheTestingGoat
 @contextlib.contextmanager
-def wait_for_page_load(webdriver: utils_seleniumxp._RemoteWebDriver, timeout=10) -> Generator:
+def wait_for_page_load(webdriver: utils_seleniumxp._WebDriver, timeout=10) -> Generator:
     """
     wait_for_page_load - wait routine with contextmanager from ObeyTheTestingGoat
 
@@ -756,7 +750,7 @@ def wait_for_page_load(webdriver: utils_seleniumxp._RemoteWebDriver, timeout=10)
     do the next thing that was failing before using this
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         timeout (int, optional): timeout. Defaults to 10.
 
     Return:
@@ -768,4 +762,4 @@ def wait_for_page_load(webdriver: utils_seleniumxp._RemoteWebDriver, timeout=10)
 
 # direct setattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "wait_for_page_load", wait_for_page_load)
+    setattr(utils_seleniumxp._WebDriver, "wait_for_page_load", wait_for_page_load)

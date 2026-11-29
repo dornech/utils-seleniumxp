@@ -43,12 +43,12 @@ import utils_seleniumxp
 # log might be helpful to retrieve internal data of website hidden in the website's JavaScript model
 
 # inject window.open logger
-def window_open_logger(webdriver: utils_seleniumxp._RemoteWebDriver) -> None:
+def window_open_logger(webdriver: utils_seleniumxp._WebDriver) -> None:
     """
     window_open_logger - inject javascript for window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
 
     script_wol = """
@@ -107,12 +107,12 @@ def window_open_logger(webdriver: utils_seleniumxp._RemoteWebDriver) -> None:
     webdriver.execute_script(script_wol)
 
 # enable/activate window.open logger
-def enable_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
+def enable_wol(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
     enable_wol - enable window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         bool: execution status
@@ -120,12 +120,12 @@ def enable_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
     return webdriver.execute_script("return window.WindowOpenLogger('enable');")
 
 # disable/deactivate window.open logger
-def disable_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
+def disable_wol(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
     disable_wol - disable window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         bool: execution status
@@ -133,12 +133,12 @@ def disable_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
     return webdriver.execute_script("return window.WindowOpenLogger('disable');")
 
 # clear log of window.open logger
-def clear_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
+def clear_wol(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
     clear_wol - clear log of  window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         bool: execution status
@@ -146,12 +146,12 @@ def clear_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> bool:
     return webdriver.execute_script("return window.WindowOpenLogger('clear');")
 
 #  retrieve log entry from log of window.open logger
-def last_logentry_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> dict:
+def last_logentry_wol(webdriver: utils_seleniumxp._WebDriver) -> dict:
     """
     last_logentry_wol - retrieve log entry from log of window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         dict: log entry
@@ -159,12 +159,12 @@ def last_logentry_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> dict:
     return webdriver.execute_script("return window.WindowOpenLogger('last');")
 
 #  retrieve complete log of window.open logger
-def log_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> list[dict]:
+def log_wol(webdriver: utils_seleniumxp._WebDriver) -> list[dict]:
     """
     log_wol - retrieve complete log of window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         list[dict]: list of log entries
@@ -172,12 +172,12 @@ def log_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> list[dict]:
     return webdriver.execute_script("return window.WindowOpenLogger('log');")
 
 #  status of window.open logger
-def status_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> dict:
+def status_wol(webdriver: utils_seleniumxp._WebDriver) -> dict:
     """
     status_wol - status of window.open logger
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         dict: status information
@@ -186,10 +186,10 @@ def status_wol(webdriver: utils_seleniumxp._RemoteWebDriver) -> dict:
 
 # direct setattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "window_open_logger", window_open_logger)
-    setattr(utils_seleniumxp._RemoteWebDriver, "enable_wol", enable_wol)
-    setattr(utils_seleniumxp._RemoteWebDriver, "disable_wol", disable_wol)
-    setattr(utils_seleniumxp._RemoteWebDriver, "clear_wol", clear_wol)
-    setattr(utils_seleniumxp._RemoteWebDriver, "last_logentry_wol", last_logentry_wol)
-    setattr(utils_seleniumxp._RemoteWebDriver, "log_wol", log_wol)
-    setattr(utils_seleniumxp._RemoteWebDriver, "status_wol", status_wol)
+    setattr(utils_seleniumxp._WebDriver, "window_open_logger", window_open_logger)
+    setattr(utils_seleniumxp._WebDriver, "enable_wol", enable_wol)
+    setattr(utils_seleniumxp._WebDriver, "disable_wol", disable_wol)
+    setattr(utils_seleniumxp._WebDriver, "clear_wol", clear_wol)
+    setattr(utils_seleniumxp._WebDriver, "last_logentry_wol", last_logentry_wol)
+    setattr(utils_seleniumxp._WebDriver, "log_wol", log_wol)
+    setattr(utils_seleniumxp._WebDriver, "status_wol", status_wol)

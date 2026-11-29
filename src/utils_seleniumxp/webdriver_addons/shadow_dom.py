@@ -65,7 +65,7 @@ def _prepare_selector(locator: utils_seleniumxp.SeleniumLocator) -> str:
 
 # find shadowDOM root (old/simple version)
 def find_root_shadowdom_simple(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str
 ) -> utils_seleniumxp._ShadowRoot | None:
@@ -73,7 +73,7 @@ def find_root_shadowdom_simple(
     find_root_shadowdom_simple - find shadowDOM root
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): browser
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type of element hosting shadowDOM root
         value (str): locator value of element hosting shadowDOM root
 
@@ -94,7 +94,7 @@ def find_root_shadowdom_simple(
 
 # find shadowDOM root with support for nested shadowDOM
 def find_root_shadowdom(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     locator_list: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator],
     loggercall: Callable | None = None,
     raise_exception: bool = False,
@@ -104,7 +104,7 @@ def find_root_shadowdom(
     find_root_shadowdom - find shadowDOM root with support for nested shadowDOM
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): browser
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_list: (Union[utils_seleniumxp.SeleniumLocator, list[utils_seleniumxp.SeleniumLocator]], optional): locator list to shadowDOM host. Defaults to None.
         loggercall: (Callable, optional) = log function for error. Defaults to None.
         raise_exception: (bool): flag to raise exception in case of any error in shadowDOM evaluation. Defaults to False.
@@ -115,7 +115,7 @@ def find_root_shadowdom(
     """
 
     def _execute_find_shadowroot(
-        webdriver: utils_seleniumxp._RemoteWebDriver,
+        webdriver: utils_seleniumxp._WebDriver,
         script: str,
         scriptparam: object,
         err_msg: str,
@@ -185,7 +185,7 @@ def find_root_shadowdom(
 
 # find elements in shadowDOM (old/simple version)
 def find_elements_shadowdom_simple(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement
@@ -194,7 +194,7 @@ def find_elements_shadowdom_simple(
     find_elements_shadowdom_simple - find elements in shadowDOM
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type
         value (str): locator value
         shadowroot (Union[utils_seleniumxp._ShadowRoot, utils_seleniumxp._WebElement]): shadowDOM root
@@ -206,7 +206,7 @@ def find_elements_shadowdom_simple(
 
 # find elements in shadowDOM with support for nested shadowDOM
 def find_elements_shadowdom(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     locator_list: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator],
     js_condition: str | None = None,
     shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None
@@ -218,7 +218,7 @@ def find_elements_shadowdom(
     The routine also accepts the shadowhost element and derives the shadowroot automatically.
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_list (list[utils_seleniumxp.SeleniumLocator]): locator list
         js_condition (str | None): javascript condition for leaf element. Defaults to None.
         shadowroot (Union[utils_seleniumxp._ShadowRoot, utils_seleniumxp._WebElement]], optional): shadowDOM root. Defaults to None.
@@ -288,7 +288,7 @@ def find_elements_shadowdom(
 
 # find element in shadowDOM (old/simple version)
 def find_element_shadowdom_simple(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     by: utils_seleniumxp.By,
     value: str,
     shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement
@@ -297,7 +297,7 @@ def find_element_shadowdom_simple(
     find_element_shadowdom_simple - find element in shadowDOM
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         by (utils_seleniumxp.By): locator type
         value (str): locator value
         shadowroot (Union[utils_seleniumxp._ShadowRoot, utils_seleniumxp._WebElement]): shadowDOM root
@@ -309,7 +309,7 @@ def find_element_shadowdom_simple(
 
 # find element in shadowDOM with support for nested shadowDOM and root element as optional parameter
 def find_element_shadowdom(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     locator_list: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator],
     js_condition: str | None = None,
     shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None,
@@ -322,7 +322,7 @@ def find_element_shadowdom(
     Note: every item in the locator list must be a locator to a host of another shadowDOM root.
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_list (list[utils_seleniumxp.SeleniumLocator]): locator list
         js_condition (str | None): javascript condition for leaf element. Defaults to None.
         shadowroot (Union[utils_seleniumxp._ShadowRoot, utils_seleniumxp._WebElement]], optional): shadowDOM root. Defaults to None.
@@ -352,7 +352,7 @@ def find_element_shadowdom(
 
 # check if element present in shadowDOM with support for nested shadowDOM
 def is_present_shadowdom(
-    webdriver: utils_seleniumxp._RemoteWebDriver,
+    webdriver: utils_seleniumxp._WebDriver,
     locator_list: utils_seleniumxp.SeleniumLocator | list[utils_seleniumxp.SeleniumLocator],
     js_condition: str | None = None,
     shadowroot: utils_seleniumxp._ShadowRoot | utils_seleniumxp._WebElement | None = None
@@ -363,7 +363,7 @@ def is_present_shadowdom(
     Note: every item in the locator list must be a locator to a host of another shadowDOM root.
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_list (list[utils_seleniumxp.SeleniumLocator]): locator list
         js_condition (str | None): javascript condition for leaf element. Defaults to None.
         shadowroot (Union[utils_seleniumxp._ShadowRoot, utils_seleniumxp._WebElement]], optional): shadowDOM root. Defaults to None.
@@ -378,11 +378,11 @@ def is_present_shadowdom(
 # direct settattr instead of mixin-object but avoid name conflict
 # (not relevant for EventFiringWebDriver)
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_root_shadowdom_simple", find_root_shadowdom_simple)
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_root_shadowdom", find_root_shadowdom)
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_elements_shadowdom_simple", find_elements_shadowdom_simple)
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_elements_shadowdom", find_elements_shadowdom)
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_element_shadowdom_simple", find_element_shadowdom_simple)
-    setattr(utils_seleniumxp._RemoteWebDriver, "find_element_shadowdom", find_element_shadowdom)
-    setattr(utils_seleniumxp._RemoteWebDriver, "is_present_shadowdom", is_present_shadowdom)
-    setattr(utils_seleniumxp._RemoteWebDriver, "is_element_present_shadowdom", is_present_shadowdom)
+    setattr(utils_seleniumxp._WebDriver, "find_root_shadowdom_simple", find_root_shadowdom_simple)
+    setattr(utils_seleniumxp._WebDriver, "find_root_shadowdom", find_root_shadowdom)
+    setattr(utils_seleniumxp._WebDriver, "find_elements_shadowdom_simple", find_elements_shadowdom_simple)
+    setattr(utils_seleniumxp._WebDriver, "find_elements_shadowdom", find_elements_shadowdom)
+    setattr(utils_seleniumxp._WebDriver, "find_element_shadowdom_simple", find_element_shadowdom_simple)
+    setattr(utils_seleniumxp._WebDriver, "find_element_shadowdom", find_element_shadowdom)
+    setattr(utils_seleniumxp._WebDriver, "is_present_shadowdom", is_present_shadowdom)
+    setattr(utils_seleniumxp._WebDriver, "is_element_present_shadowdom", is_present_shadowdom)

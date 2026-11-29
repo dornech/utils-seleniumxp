@@ -58,6 +58,9 @@ Beside the factory function to create the webdriver there is no change in the AP
 
 
 
+from typing import TypeAlias
+
+
 # version determination - latest import requirement for hatch-vcs-footgun-example
 from utils_seleniumxp.version import __version__
 
@@ -77,7 +80,7 @@ from selenium.webdriver.firefox.webdriver import WebDriver as Firefox
 from selenium.webdriver.firefox.options import Options as FirefoxOptions
 # from selenium.webdriver.common.webdriver import LocalWebDriver as _LocalWebDriver
 from selenium.webdriver.remote.webdriver import WebDriver as WebDriver
-from selenium.webdriver.remote.webdriver import WebDriver as _RemoteWebDriver
+# from selenium.webdriver.remote.webdriver import WebDriver as _RemoteWebDriver
 from selenium.webdriver.remote.webelement import WebElement as _WebElement
 from selenium.webdriver.remote.shadowroot import ShadowRoot as _ShadowRoot
 from selenium.webdriver.remote.switch_to import SwitchTo as _SwitchTo
@@ -95,6 +98,12 @@ from selenium.webdriver.support.color import Color
 
 import selenium.common.exceptions as WebDriverExceptions
 import selenium.webdriver.support.expected_conditions as ExpectedConditions
+
+
+
+# TypeAlias for WebDriver (local or remote)
+# _WebDriver: TypeAlias = _RemoteWebDriver
+_WebDriver: TypeAlias = WebDriver
 
 
 
@@ -120,6 +129,8 @@ from utils_seleniumxp.locatorutils import SeleniumLocatorCSS as SeleniumLocatorC
 from utils_seleniumxp.locatorutils import parameterizedSeleniumLocator as parameterizedSeleniumLocator
 from utils_seleniumxp.locatorutils import  parselSelectorExtension as parselSelectorExtension
 from utils_seleniumxp.eventlistener import SimpleEventListener
+# from utils_seleniumxp.smartwait import *
+from utils_seleniumxp.smartwait import SmartWaitSwitcher
 
 # import modules to execute code
 import utils_seleniumxp.webdriver_addon as WebdriverAddOn

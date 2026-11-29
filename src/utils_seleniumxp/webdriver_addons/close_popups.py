@@ -51,7 +51,7 @@ import utils_seleniumxp
 
 # close popup using parsel for XPath and CSS
 def closepopup(
-        webdriver: utils_seleniumxp._RemoteWebDriver,
+        webdriver: utils_seleniumxp._WebDriver,
         locator_click: utils_seleniumxp.SeleniumLocator,
         wait_click: float = 0.1,
         check_click: bool = False,
@@ -63,7 +63,7 @@ def closepopup(
     closepopup - close popups with use of parsel
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_click (utils_seleniumxp.SeleniumLocator): locator for webelement to lcick for closing
         wait_click (float, optional): wait after click. DEfaults to 0.1.
         check_click (bool, optional): check after click if popup closed. Defaults to False.
@@ -80,7 +80,7 @@ def closepopup(
 
 # closepopup - queue request
 def closepopup_queueadd(
-        webdriver: utils_seleniumxp._RemoteWebDriver,
+        webdriver: utils_seleniumxp._WebDriver,
         locator_click: utils_seleniumxp.SeleniumLocator,
         wait_click: float = 0.1,
         check_click: bool = False,
@@ -92,7 +92,7 @@ def closepopup_queueadd(
     closepopup_queueadd - add entry to closepopop processing queue
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         locator_click (utils_seleniumxp.SeleniumLocator): locator for webelement to lcick for closing
         wait_click (float, optional): wait after click. DEfaults to 0.1.
         check_click (bool, optional): check after click if popup closed. Defaults to False.
@@ -120,12 +120,12 @@ def closepopup_queueadd(
     webdriver.closepopup_queue.append(queueentry)
 
 # closepopup - queue processing
-def closepopup_queueprocessing(webdriver: utils_seleniumxp._RemoteWebDriver, firstonly: bool = True) -> bool:
+def closepopup_queueprocessing(webdriver: utils_seleniumxp._WebDriver, firstonly: bool = True) -> bool:
     """
     closepopup_queueprocessing - process closepopup queue
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         firstonly (bool, optional): process  first found target webelement only. Defaults to True.
 
     Returns:
@@ -287,9 +287,9 @@ def closepopup_queueprocessing(webdriver: utils_seleniumxp._RemoteWebDriver, fir
 
 # direct settattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._RemoteWebDriver, "closepopup", closepopup)
-    setattr(utils_seleniumxp._RemoteWebDriver, "closepopup_queueadd", closepopup_queueadd)
-    setattr(utils_seleniumxp._RemoteWebDriver, "closepopup_queueprocessing", closepopup_queueprocessing)
+    setattr(utils_seleniumxp._WebDriver, "closepopup", closepopup)
+    setattr(utils_seleniumxp._WebDriver, "closepopup_queueadd", closepopup_queueadd)
+    setattr(utils_seleniumxp._WebDriver, "closepopup_queueprocessing", closepopup_queueprocessing)
 
 
 # closepopup methods for EventFiringWebDriver
@@ -335,7 +335,7 @@ def closepopup_queueprocessing_eventfiring(
     firstonly: bool = True
 ) -> bool:
     """
-    closepopup_queueprocessing_eventfiring - closepopup_queueprocessing for eventfiring webdriver, required to avoid endless recurion loop)
+    closepopup_queueprocessing_eventfiring - closepopup_queueprocessing for eventfiring webdriver, required to avoid endless recursion loop)
     """
     return webdriver._dispatch("closepopuphandler", ("queueprocessing", webdriver._driver), "_closepopup_queueprocessing", (firstonly,), b_recursive=True)
 

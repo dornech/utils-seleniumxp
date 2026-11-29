@@ -26,7 +26,7 @@ Currently full support is implemented for Chrome and Firefox only.
 # ruff: noqa: B006, B008, B010, E501, PLC0415, PLR0914, PLR0917, PLR1702, PLR2004, RUF022, RUF050, RUF105, S101, S110, S113, SIM102
 #
 # disable mypy errors
-# mypy: disable-error-code = "arg-type, attr-defined, call-overload, no-any-return, unused-ignore"
+# mypy: disable-error-code = "arg-type, assignment, attr-defined, call-overload, no-any-return, unused-ignore"
 
 # fmt: off
 
@@ -77,6 +77,7 @@ import requests
 
 from stealthenium import stealth
 
+import utils_seleniumxp.smartwait
 import utils_seleniumxp.eventfiring_addon
 import utils_mystuff as Utils
 
@@ -124,9 +125,9 @@ def init_webdriver(
     stealthmode: bool = stealthmode_default,
     optimizedscraping: bool = optimizedscraping_default,
     URL: str = "about:blank",
-    alt_cls_webdriverwrapper: type[utils_seleniumxp._RemoteWebDriver] | None = None,
+    alt_cls_webdriverwrapper: type[utils_seleniumxp._WebDriver] | None = None,
     alt_cls_options: type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None = None
-) -> utils_seleniumxp._RemoteWebDriver:
+) -> utils_seleniumxp._WebDriver:
     """
     init_webdriver - initialize Selenium webdriver session
 
@@ -159,11 +160,11 @@ def init_webdriver(
         stealthmode (bool, optional): flag to control selenium_stealth mode. Defaults to stealthmode_default.
         optimizedscraping (bool, optional): flag to control optimized settings for scraping (no pictures etc.). Defaults to optimizedscraping_default.
         URL (str, optional): start URL. Defaults to "about:blank".
-        alt_cls_webdriverwrapper (Optional[utils_seleniumxp.WebDriver], optional): optional base webdriver class. Defaults to None.
+        alt_cls_webdriverwrapper (Optional[utils_seleniumxp._WebDriver], optional): optional base webdriver class. Defaults to None.
         alt_cls_options (Union[utils_seleniumxp.ChromeOptions, utils_seleniumxp.FirefoxOptions, None], optional): optional browser options class. Defaults to None.
 
     Returns:
-        utils_seleniumxp.WebDriver: webdriver object
+        utils_seleniumxp._WebDriver: webdriver object
     """
 
     # internal helper for session init routine
@@ -488,13 +489,14 @@ def init_webdriver(
     # activate smartwait
     # NOTE: smartwait with waitless creates a wrapper -> potential inner class must be complete before calling
     if smartwait:
-        if smartwait_mode == "autowait":
-            from selenium_autowait import enable_autowait
-            enable_autowait(timeout=5.0)
-        elif smartwait_mode == "waitless":
-            from waitless import stabilize
-            webdriver = stabilize(webdriver)
-        webdriver._smartwait_mode = smartwait_mode
+        # if smartwait_mode == "autowait":
+        #     from selenium_autowait import enable_autowait
+        #     enable_autowait(timeout=5.0)
+        # elif smartwait_mode == "waitless":
+        #     from waitless import stabilize
+        #     webdriver = stabilize(webdriver)
+        # webdriver._smartwait_mode = smartwait_mode
+        webdriver = utils_seleniumxp.smartwait.enable_smartwait(smartwait_mode, webdriver)
 
     # make sure closepopup log is closed when application ends
     atexit.register(close_log_closepopup, webdriver)
@@ -517,9 +519,9 @@ def initWebDriver(
     stealthmode: bool = stealthmode_default,
     optimizedscraping: bool = optimizedscraping_default,
     URL: str = "about:blank",
-    alt_cls_webdriverwrapper: utils_seleniumxp._RemoteWebDriver | None = None,
+    alt_cls_webdriverwrapper: utils_seleniumxp._WebDriver | None = None,
     alt_cls_options: utils_seleniumxp.ChromeOptions | utils_seleniumxp.FirefoxOptions | None = None
-) -> utils_seleniumxp._RemoteWebDriver:
+) -> utils_seleniumxp._WebDriver:
     """
     initWebDriver - initialize Selenium webdriver session
 
@@ -552,11 +554,11 @@ def initWebDriver(
         stealthmode (bool, optional): flag to control selenium_stealth mode. Defaults to stealthmode_default.
         optimizedscraping (bool, optional): flag to control optimized settings for scraping (no pictures etc.). Defaults to optimizedscraping_default.
         URL (str, optional): start URL. Defaults to "about:blank".
-        alt_cls_webdriverwrapper (Optional[utils_seleniumxp.WebDriver], optional): optional base webdriver class. Defaults to None.
+        alt_cls_webdriverwrapper (Optional[utils_seleniumxp._WebDriver], optional): optional base webdriver class. Defaults to None.
         alt_cls_options (Union[utils_seleniumxp.ChromeOptions, utils_seleniumxp.FirefoxOptions, None], optional): optional browser options class. Defaults to None.
 
     Returns:
-        utils_seleniumxp.WebDriver: webdriver object
+        utils_seleniumxp._WebDriver: webdriver object
     """
     return init_webdriver(
         browser, inifile, inisection, settings, debugport,
@@ -611,7 +613,7 @@ def connect_chrome(
     eventlistener: utils_seleniumxp.AbstractEventListener | None = None,
     smartwait: bool = smartwait_default,
     URL: str = "about:blank"
-) -> utils_seleniumxp._RemoteWebDriver | None:
+) -> utils_seleniumxp._WebDriver | None:
     """
     connect_chrome - connect to Chrome instance via debugport
 
@@ -625,7 +627,7 @@ def connect_chrome(
         URL (str, optional): start URL. Defaults to "about:blank".
 
     Returns:
-        utils_seleniumxp.WebDriver: webdriver object
+        utils_seleniumxp._WebDriver: webdriver object
     """
 
     # check if debugport active with browser instance
@@ -688,13 +690,14 @@ def connect_chrome(
     # activate smartwait
     # NOTE: smartwait with waitless creates a wrapper -> potential inner class must be complete before calling
     if smartwait:
-        if smartwait_mode == "autowait":
-            from selenium_autowait import enable_autowait
-            enable_autowait(timeout=5.0)
-        elif smartwait_mode == "waitless":
-            from waitless import stabilize
-            webdriver = stabilize(webdriver)
-        webdriver._smartwait_mode = smartwait_mode
+        # if smartwait_mode == "autowait":
+        #     from selenium_autowait import enable_autowait
+        #     enable_autowait(timeout=5.0)
+        # elif smartwait_mode == "waitless":
+        #     from waitless import stabilize
+        #     webdriver = stabilize(webdriver)
+        # webdriver._smartwait_mode = smartwait_mode
+        webdriver = utils_seleniumxp.smartwait.enable_smartwait(smartwait_mode, webdriver)
 
     # get URL
     if URL != "about:blank":
@@ -717,7 +720,7 @@ def connectChrome(
     eventlistener: utils_seleniumxp.AbstractEventListener | None = None,
     smartwait: bool = smartwait_default,
     URL: str = "about:blank"
-) -> utils_seleniumxp._RemoteWebDriver | None:
+) -> utils_seleniumxp._WebDriver | None:
     """
     connectChrome - connect to Chrome instance via debugport
 
@@ -731,7 +734,7 @@ def connectChrome(
         URL (str, optional): start URL. Defaults to "about:blank".
 
     Returns:
-        utils_seleniumxp.WebDriver: webdriver object
+        utils_seleniumxp._WebDriver: webdriver object
     """
     return connect_chrome(debugport, inifile, inisection, mixin, eventlistener, smartwait, URL)
 
@@ -962,12 +965,12 @@ def close_log_sessionstart(sessionstart_logger: logging.Logger | None) -> None:
 
 # set up log for closepopup
 
-def set_log_closepopup(webdriver: utils_seleniumxp._RemoteWebDriver, config: configparser.ConfigParser, inisection: str) -> None:
+def set_log_closepopup(webdriver: utils_seleniumxp._WebDriver, config: configparser.ConfigParser, inisection: str) -> None:
     """
     set_log_closepopup - initialize logger for logging close popups
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver object
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
         config (configparser.ConfigParser): configuration parser object filed form INI file
         inisection (str): INI file section
     """
@@ -977,12 +980,12 @@ def set_log_closepopup(webdriver: utils_seleniumxp._RemoteWebDriver, config: con
         logpath = config.get(inisection, "log_closepopup_path")
         setattr(webdriver, "closepopup_logger", Utils.initLogger(loggername="Log_ClosePopup", filename=logpath))
 
-def close_log_closepopup(webdriver: utils_seleniumxp._RemoteWebDriver) -> None:
+def close_log_closepopup(webdriver: utils_seleniumxp._WebDriver) -> None:
     """
     close_log_closepopup - close logger for logging close popups
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver object
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
 
     if hasattr(webdriver, "closepopup_logger"):
@@ -992,12 +995,12 @@ def close_log_closepopup(webdriver: utils_seleniumxp._RemoteWebDriver) -> None:
 
 
 # get Chrome userdata directory (required for workaround to install extensions)
-def getChromeUserDataDir(webdriver: utils_seleniumxp._RemoteWebDriver | None = None) -> str | None:
+def getChromeUserDataDir(webdriver: utils_seleniumxp._WebDriver | None = None) -> str | None:
     """
     getChromeUserDataDir - get user-data directory set in commandline
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver object
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         str: user-data-dir ist set in command line
@@ -1019,12 +1022,12 @@ def getChromeUserDataDir(webdriver: utils_seleniumxp._RemoteWebDriver | None = N
                     return arg.split("=", 1)[1]
     return None
 
-def get_chrome_userdata_dir(webdriver: utils_seleniumxp._RemoteWebDriver | None) -> str | None:
+def get_chrome_userdata_dir(webdriver: utils_seleniumxp._WebDriver | None) -> str | None:
     """
     get_chrome_userdata_dir - get user-data directory set in commandline
 
     Args:
-        webdriver (utils_seleniumxp._RemoteWebDriver): webdriver object
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
 
     Returns:
         str: user-data-dir ist set in command line
