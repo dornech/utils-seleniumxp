@@ -34,6 +34,10 @@ method stubs (at least for most important subroutines) as a compromise.
 
 ## Development
 
+`utils_seleniumxp.__version__` reads the version recorded at installation. To have an editable
+installation follow new Git tags without reinstalling, run `python -m pip install -e '.[vcs-version]'`
+in the checkout and set `UTILS_MYSTUFF_HATCH_VCS_RUNTIME_VERSION=1` in that development environment.
+
 To set up [hatch] and [pre-commit] for the first time:
 
 1. install [hatch] globally, e.g. with [pipx], i.e. `pipx install hatch`,

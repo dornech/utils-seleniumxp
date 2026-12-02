@@ -1,4 +1,4 @@
-"""Compute the version number and store it in the `__version__` variable.
+"""Read the installed version, with optional VCS lookup for editable installs.
 
 Based on <https://github.com/maresb/hatch-vcs-footgun-example>.
 """
@@ -6,60 +6,39 @@ Based on <https://github.com/maresb/hatch-vcs-footgun-example>.
 
 # ruff and mypy per file settings
 # others
-# ruff: noqa: E302, PLC0415, RUF105
+# ruff: noqa: E303, RUF105
 
 # fmt: off
 
 
+
+import os
+from contextlib import chdir
+from importlib.metadata import version
+from pathlib import Path
+
+
+
 def _get_hatch_version():
-    """Compute the most up-to-date version number in a development environment.
+    """Read the checkout's version using Hatch and its configured version source."""
 
-    For more details, see <https://github.com/maresb/hatch-vcs-footgun-example/>.
-    """
-    import os
-    # preparation for Pathlib
-    # from  pathlib import path
-
-    try:
-        from hatchling.metadata.core import ProjectMetadata
-        from hatchling.plugin.manager import PluginManager
-        from hatchling.utils.fs import locate_file
-    except ImportError:
-        # Hatchling is not installed, so probably we are not in a development environment.
-        return None
+    from hatchling.metadata.core import ProjectMetadata  # ruff: ignore[import-outside-top-level]
+    from hatchling.plugin.manager import PluginManager  # ruff: ignore[import-outside-top-level]
+    from hatchling.utils.fs import locate_file  # ruff: ignore[import-outside-top-level]
 
     pyproject_toml = locate_file(__file__, "pyproject.toml")
     if pyproject_toml is None:
-        err_msg = "pyproject.toml not found although hatchling is installed"
-        raise RuntimeError(err_msg)
-    root = os.path.dirname(pyproject_toml)
-    # preparation for Pathlib
-    # root = Path(pyproject_toml).parent
-    # Temporarily set cwd to project root for PEP 517 compliance.
-    old_cwd = os.getcwd()
-    # preparation for Pathlib
-    # old_cwd = Path.cwd()
-    os.chdir(root)
-    try:
+        msg = "UTILS_MYSTUFF_HATCH_VCS_RUNTIME_VERSION requires a utils-mystuff source checkout"
+        raise RuntimeError(msg)
+
+    # Hatch metadata hooks expect to run from the project root.
+    root = Path(pyproject_toml).parent
+    with chdir(root):
         metadata = ProjectMetadata(root=str(root), plugin_manager=PluginManager())
-        # Version can be static in pyproject.toml or computed dynamically:
         return metadata.core.version or metadata.hatch.version.cached
-    finally:
-        os.chdir(old_cwd)
 
 
-def _get_importlib_metadata_version():
-    """Compute the version number using importlib.metadata.
-
-    This is the official Pythonic way to get the version number of an installed
-    package. However, it is only updated when a package is installed. Thus, if a
-    package is installed in editable mode, and a different version is checked out,
-    then the version number will not be updated.
-    """
-    from importlib.metadata import version
-
-    __version__ = version(__package__)
-    return __version__
-
-
-__version__ = _get_hatch_version() or _get_importlib_metadata_version()
+if os.environ.get("UTILS_MYSTUFF_HATCH_VCS_RUNTIME_VERSION"):
+    __version__ = _get_hatch_version()
+else:
+    __version__ = version("utils-mystuff")
