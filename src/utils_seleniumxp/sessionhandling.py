@@ -125,8 +125,8 @@ def init_webdriver(
     stealthmode: bool = stealthmode_default,
     optimizedscraping: bool = optimizedscraping_default,
     URL: str = "about:blank",
-    alt_cls_webdriverwrapper: type[utils_seleniumxp._WebDriver] | None = None,
-    alt_cls_options: type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None = None
+    alt_cls_webdriverwrapper: type[utils_seleniumxp.Chromium] | type[utils_seleniumxp._WebDriver] | None = None,
+    alt_cls_options: type[utils_seleniumxp.ChromiumOptions] | type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None = None
 ) -> utils_seleniumxp._WebDriver:
     """
     init_webdriver - initialize Selenium webdriver session
@@ -155,13 +155,13 @@ def init_webdriver(
         implicitlywait (int, optional): implicit wait time. Defaults to 10.
         maxpageload (int, optional): max pageload time. Defaults to 20.
         mixin (bool, optional): flag to switch between mixin and setattr mode. Defaults to utils_seleniumxp.mixinactive.
-        eventlistener (Optional[utils_seleniumxp.eventfiring_addon.AbstractEventListenerExtended], optional): eventlistener object to activate eventfiring mode. Defaults to None.
+        eventlistener (utils_seleniumxp.eventfiring_addon.AbstractEventListenerExtended, optional): eventlistener object to activate eventfiring mode. Defaults to None.
         smartwait (bool, optional): flag to activate "smart" wait
         stealthmode (bool, optional): flag to control selenium_stealth mode. Defaults to stealthmode_default.
         optimizedscraping (bool, optional): flag to control optimized settings for scraping (no pictures etc.). Defaults to optimizedscraping_default.
         URL (str, optional): start URL. Defaults to "about:blank".
-        alt_cls_webdriverwrapper (Optional[utils_seleniumxp._WebDriver], optional): optional base webdriver class. Defaults to None.
-        alt_cls_options (Union[utils_seleniumxp.ChromeOptions, utils_seleniumxp.FirefoxOptions, None], optional): optional browser options class. Defaults to None.
+        alt_cls_webdriverwrapper (type[utils_seleniumxp.Chromium] | type[utils_seleniumxp._WebDriver] | None, optional): optional base webdriver class. Defaults to None.
+        alt_cls_options (type[utils_seleniumxp.ChromiumOptions] | type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None, optional): optional browser options class. Defaults to None.
 
     Returns:
         utils_seleniumxp._WebDriver: webdriver object
@@ -309,7 +309,7 @@ def init_webdriver(
 
         # set options object - some wrappers define own options class
         browsersettings = utils_seleniumxp.ChromeOptions() if alt_cls_options is None else alt_cls_options()
-        assert isinstance(browsersettings, utils_seleniumxp.ChromeOptions)
+        assert isinstance(browsersettings, utils_seleniumxp.ChromiumOptions | utils_seleniumxp.ChromeOptions)
 
         # options / preferences
         prefsdict: dict = {}
@@ -355,7 +355,7 @@ def init_webdriver(
 
         # set options object - some wrappers define own options class
         browsersettings = utils_seleniumxp.FirefoxOptions() if alt_cls_options is None else alt_cls_options()
-        assert isinstance(browsersettings, utils_seleniumxp.FireFoxOptions)
+        assert isinstance(browsersettings, utils_seleniumxp.FirefoxOptions)
 
         # options / preferences
         if len(settings) > 0:
@@ -519,8 +519,8 @@ def initWebDriver(
     stealthmode: bool = stealthmode_default,
     optimizedscraping: bool = optimizedscraping_default,
     URL: str = "about:blank",
-    alt_cls_webdriverwrapper: utils_seleniumxp._WebDriver | None = None,
-    alt_cls_options: utils_seleniumxp.ChromeOptions | utils_seleniumxp.FirefoxOptions | None = None
+    alt_cls_webdriverwrapper: type[utils_seleniumxp.Chromium] | type[utils_seleniumxp._WebDriver] | None = None,
+    alt_cls_options: type[utils_seleniumxp.ChromiumOptions] | type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None = None
 ) -> utils_seleniumxp._WebDriver:
     """
     initWebDriver - initialize Selenium webdriver session
@@ -554,8 +554,8 @@ def initWebDriver(
         stealthmode (bool, optional): flag to control selenium_stealth mode. Defaults to stealthmode_default.
         optimizedscraping (bool, optional): flag to control optimized settings for scraping (no pictures etc.). Defaults to optimizedscraping_default.
         URL (str, optional): start URL. Defaults to "about:blank".
-        alt_cls_webdriverwrapper (Optional[utils_seleniumxp._WebDriver], optional): optional base webdriver class. Defaults to None.
-        alt_cls_options (Union[utils_seleniumxp.ChromeOptions, utils_seleniumxp.FirefoxOptions, None], optional): optional browser options class. Defaults to None.
+        alt_cls_webdriverwrapper (type[utils_seleniumxp.Chromium] | type[utils_seleniumxp._WebDriver] | None, optional): optional base webdriver class. Defaults to None.
+        alt_cls_options (type[utils_seleniumxp.ChromiumOptions] | type[utils_seleniumxp.ChromeOptions] | type[utils_seleniumxp.FirefoxOptions] | None, optional): optional browser options class. Defaults to None.
 
     Returns:
         utils_seleniumxp._WebDriver: webdriver object

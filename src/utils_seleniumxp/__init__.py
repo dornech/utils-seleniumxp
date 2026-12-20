@@ -74,6 +74,8 @@ from utils_seleniumxp.version import __version__
 #   use: from UtilsSeleniumXP import <SeleniumBinding short name>
 
 # from selenium import webdriver as WebDriver
+from selenium.webdriver.chromium.webdriver import ChromiumDriver as Chromium
+from selenium.webdriver.chromium.options import ChromiumOptions as ChromiumOptions
 from selenium.webdriver.chrome.webdriver import WebDriver as Chrome
 from selenium.webdriver.chrome.options import Options as ChromeOptions
 from selenium.webdriver.firefox.webdriver import WebDriver as Firefox
