@@ -2,6 +2,32 @@
 
 
 
+## [v1.4.1](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.4.1)  (2026-12-21) 
+
+### Bug fixes
+
+- Adjust release-drafter.yml and draft.yml for v8 of GitHub release-drafter
+(['7e1b7a4'](https://github.com/dornech/utils-seleniumxp/commit/7e1b7a4a4ad06eb22fdcdc06d2f6ef512d1b7fcc))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0 - fix test_version.py
+(['0f15193'](https://github.com/dornech/utils-seleniumxp/commit/0f151936f86f16a2e080d6b5189f71b82169130d))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0 - fix version.py
+(['2f3939d'](https://github.com/dornech/utils-seleniumxp/commit/2f3939d43718c5b75f0d316c2fe98eac7898a1cd))
+- Improve type annotations and support for undetected-chromedriver
+(['27d5452'](https://github.com/dornech/utils-seleniumxp/commit/27d5452d17130c607351c28589d1255628189c18))
+- Update github.com/maresb/hatch-vcs-footgun-example to version 2.0
+(['20d263f'](https://github.com/dornech/utils-seleniumxp/commit/20d263f11b3db284747baa84b704a226d3581146))
+- Add "fetch-depth: 0" to checkout macro in GitHub Actions
+(['c3a0a3d'](https://github.com/dornech/utils-seleniumxp/commit/c3a0a3d921826125207f0be22f4cf699ea01c434))
+
+### Build system
+
+- **deps**: Bump release-drafter/release-drafter from 7 to 8
+ (['a1c523d'](https://github.com/dornech/utils-seleniumxp/commit/a1c523de5975429052a839070fb8627ca728b810))
+- **deps**: Bump crazy-max/ghaction-github-labeler from 6.0.0 to 7.0.0
+ (['d25bcc1'](https://github.com/dornech/utils-seleniumxp/commit/d25bcc19c2ebb2accb36c9354681747b87e343e6))
+- **deps**: Fix dependabot.yml to avoid errors during execution
+ (['e5ad35f'](https://github.com/dornech/utils-seleniumxp/commit/e5ad35fd01d758e8d5cd1a0c2c2f7d4d9a5b7922))
+
 ## [v1.4.0](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.4.0)  (2026-11-29) 
 
 ### Features
@@ -13,6 +39,7 @@
 
 - Minor corrections in windowopen_logger.py and webelement_addon.py
 (['f6837b9'](https://github.com/dornech/utils-seleniumxp/commit/f6837b9b324b3c5e0ae9422bd3cf8a9b9a450323))
+
 
 ## [v1.3.0](https://github.com/dornech/utils-seleniumxp/releases/tag/v1.3.0)  (2026-11-09) 
 
