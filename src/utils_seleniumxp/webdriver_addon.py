@@ -69,6 +69,11 @@ from .webdriver_addons.windowopen_logger import *
 
 
 
+# unwrap webdriver - used f. e. in conjunctionw ith waitless
+def _unwrap_webdriver(webdriver: utils_seleniumxp._WebDriver) -> utils_seleniumxp._WebDriver:
+    return getattr(webdriver, "_driver", webdriver)
+
+
 # webdriver mixins approach - require Mixin classes to be used for additional functionality
 # mixin-class required per browser specific webdriver class
 # optional: monkey-patching by setattr (assumption: derived wrapper classes should automatically inherit methods)
@@ -87,11 +92,11 @@ class _WebDriverMixin:
 
     def is_chromium(self) -> bool:
         assert isinstance(self, utils_seleniumxp._WebDriver)
-        return is_chromium_browser(self)
+        return is_chromium(self)
 
     def is_chromium_browser(self) -> bool:
         assert isinstance(self, utils_seleniumxp._WebDriver)
-        return is_chromium_browser(self)
+        return is_chromium(self)
 
     def supports_cdp(self) -> bool:
         assert isinstance(self, utils_seleniumxp._WebDriver)
@@ -264,13 +269,21 @@ class _WebDriverMixin:
 
     # mixin for wait4AJAX, wait4HTMLstable and wait for DOM via DOM observer
 
+    def wait_for_AJAX(self, timeout: int = 15, min_wait: float = 0.0) -> bool:
+        assert isinstance(self, utils_seleniumxp._WebDriver)
+        return wait_for_AJAX(self, timeout, min_wait)
+
     def wait4AJAX(self, timeout: int = 15, min_wait: float = 0.0) -> bool:
         assert isinstance(self, utils_seleniumxp._WebDriver)
-        return wait4AJAX(self, timeout, min_wait)
+        return wait_for_AJAX(self, timeout, min_wait)
+
+    def wait_for_html_stable(self, wait: float = 0.1, max_wait: float = 0.5) -> bool:
+        assert isinstance(self, utils_seleniumxp._WebDriver)
+        return wait_for_html_stable(self, wait, max_wait)
 
     def wait4HTMLstable(self, wait: float = 0.1, max_wait: float = 0.5) -> bool:
         assert isinstance(self, utils_seleniumxp._WebDriver)
-        return wait4HTMLstable(self, wait, max_wait)
+        return wait_for_html_stable(self, wait, max_wait)
 
     def register_dom_observer(self) -> str:
         assert isinstance(self, utils_seleniumxp._WebDriver)
@@ -292,10 +305,21 @@ class _WebDriverMixin:
         assert isinstance(self, utils_seleniumxp._WebDriver)
         return check_dom_observer(self)
 
+    def get_dom_observer_status(self) -> dict | None:
+        assert isinstance(self, utils_seleniumxp._WebDriver)
+        return get_dom_observer_status(self)
+
+    def set_dom_observer_logging(self, enabled: bool = True) -> None:
+        assert isinstance(self, utils_seleniumxp._WebDriver)
+        return set_dom_observer_logging(self)
+
     def wait_for_dom_quiet(self, quiet_ms: int = 500, timeout: float = 15):
         assert isinstance(self, utils_seleniumxp._WebDriver)
         return wait_for_dom_quiet(self, quiet_ms, timeout)
 
+    def wait4DOMquiet(self, quiet_ms: int = 500, timeout: float = 15):
+        assert isinstance(self, utils_seleniumxp._WebDriver)
+        return wait_for_dom_quiet(self, quiet_ms, timeout)
 
     # extended wait for page load - source from ObeytheTestingGoat
     def wait_for_page_load(self, timeout=10) -> contextlib.AbstractContextManager:
@@ -382,9 +406,9 @@ class EventFiringWebDriverExtendedMixedin(utils_seleniumxp.eventfiring_addon.Eve
 
 # check Chromium browser and CDP support
 
-def is_chromium_browser(webdriver) -> bool:
+def is_chromium(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
-    is_chromium_browser - check whether the browser is Chromium-based.
+    is_chromium - check whether the browser is Chromium-based.
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
@@ -396,7 +420,19 @@ def is_chromium_browser(webdriver) -> bool:
     browser_name = webdriver.capabilities.get("browserName", "").lower()
     return browser_name in {"chrome", "msedge", "opera", "brave", "vivaldi"}
 
-def supports_cdp(webdriver) -> bool:
+def is_chromium_browser(webdriver: utils_seleniumxp._WebDriver) -> bool:
+    """
+    is_chromium_browser - check whether the browser is Chromium-based.
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+
+    Returns:
+        bool: Chromium flag
+    """
+    return is_chromium(webdriver)
+
+def supports_cdp(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
     supports CDP - check if brwoser supports CDP
 
@@ -416,8 +452,8 @@ def supports_cdp(webdriver) -> bool:
 # direct settattr instead of mixin-object but avoid name conflict
 # (not relevant for EventFiringWebDriver)
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._WebDriver, "is_chromium", is_chromium_browser)
-    setattr(utils_seleniumxp._WebDriver, "is_chromium_browser", is_chromium_browser)
+    setattr(utils_seleniumxp._WebDriver, "is_chromium", is_chromium)
+    setattr(utils_seleniumxp._WebDriver, "is_chromium_browser", is_chromium)
     setattr(utils_seleniumxp._WebDriver, "supports_cdp", supports_cdp)
 
 
@@ -650,13 +686,14 @@ if not utils_seleniumxp.mixinactive:
     setattr(utils_seleniumxp._WebDriver, "close_windows", closewindows)
 
 
-# extended wait for page load - readyState + AJAX-script
+# extended waits
 
 # wait for AJAX script and readyState
 # first check if jQuery is active
-def wait4AJAX(webdriver: utils_seleniumxp._WebDriver, timeout: int = 10, min_wait: float = 0.5) -> bool:
+
+def wait_for_AJAX(webdriver: utils_seleniumxp._WebDriver, timeout: int = 10, min_wait: float = 0.5) -> bool:
     """
-    wait4AJAX - wait routine checking jQuery.active via JavaScript and document.readyState
+    wait_for_AJAX - wait routine checking jQuery.active via JavaScript and document.readyState
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
@@ -693,10 +730,25 @@ def wait4AJAX(webdriver: utils_seleniumxp._WebDriver, timeout: int = 10, min_wai
     else:
         return False
 
-# wait for HTML, AJAX script and readyState
-def wait4HTMLstable(webdriver: utils_seleniumxp._WebDriver, wait: float = 0.1, max_wait: float = 0.5) -> bool:
+def wait4AJAX(webdriver: utils_seleniumxp._WebDriver, timeout: int = 10, min_wait: float = 0.5) -> bool:
     """
-    wait4HTMLstable - wait routine checking stability page source
+    wait4AJAX - wait routine checking jQuery.active via JavaScript and document.readyState
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+        timeout (int): timeout
+        min_wait (float, optional): minimum wait time. Defaults to 0.5.
+
+    Returns:
+        bool: flag if timeout reached
+    """
+    return wait_for_AJAX(webdriver, timeout, min_wait)
+
+# wait for HTML, AJAX script and readyState
+
+def wait_for_html_stable(webdriver: utils_seleniumxp._WebDriver, wait: float = 0.1, max_wait: float = 0.5) -> bool:
+    """
+    wait_for_HTML_stable - wait routine checking stability page source
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
@@ -721,78 +773,156 @@ def wait4HTMLstable(webdriver: utils_seleniumxp._WebDriver, wait: float = 0.1, m
     else:
         return True
 
-# wait for DOM quiet - install DOM observer
-def register_dom_observer(webdriver) -> str:
+def wait4HTMLstable(webdriver: utils_seleniumxp._WebDriver, wait: float = 0.1, max_wait: float = 0.5) -> bool:
+    """
+    wait4HTMLstable - wait routine checking stability page source
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+        wait (float, optional): wait between re-checks. Defaults to 0.1.
+        max_wait (float, optional): timeout. Defaults to 0.5.
+
+    Returns:
+        bool: flag if page source is stable
+    """
+    return wait_for_html_stable(webdriver, wait, max_wait)
+
+# wait using a DOM observer injected via JavaScript
+
+# wait for DOM quiet - DOM observer skript
+script_dom_observer = """
+    (() => {
+        // Prevent double installation
+        if (window.__domObserver) {
+            if (!window.__domActivity) {
+                window.__domActivity = {
+                    lastMutation: Date.now(),
+                    count: 0,
+                    installed: true,
+                    logging: false
+                };
+            }
+            return;
+        }
+
+        window.__domActivity = {
+            lastMutation: Date.now(),
+            count: 0,
+            logging: false
+        };
+
+        const describeNode = (node) => {
+            if (node.nodeType !== Node.ELEMENT_NODE) {
+                return node.nodeName;
+            }
+            let description = node.tagName.toLowerCase();
+            if (node.id) {
+                description += "#" + node.id;
+            }
+            if (node.classList.length) {
+                description += "." + [...node.classList].join(".");
+            }
+            return description;
+        };
+
+        window.__domObserver = new MutationObserver((mutations) => {
+            window.__domActivity.lastMutation = Date.now();
+            window.__domActivity.count += mutations.length;
+
+            if (!window.__domActivity.logging) {
+                return;
+            }
+
+            mutations.forEach((mutation) => {
+                const info = {
+                    type: mutation.type,
+                    target: describeNode(mutation.target)
+                };
+                if (mutation.type === "attributes") {
+                    info.attribute = mutation.attributeName;
+                    info.oldValue = mutation.oldValue;
+                    info.newValue = mutation.target.getAttribute(
+                        mutation.attributeName
+                    );
+                }
+                if (mutation.type === "childList") {
+                    info.added = [...mutation.addedNodes].map(describeNode);
+                    info.removed = [...mutation.removedNodes].map(describeNode);
+                }
+                if (mutation.type === "characterData") {
+                    info.oldValue = mutation.oldValue;
+                    info.newValue = mutation.target.textContent;
+                }
+                console.debug("[DOM Observer]", info);
+            });
+        });
+
+        // Observe the complete document
+        window.__domObserver.observe(document, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeOldValue: true,
+            characterData: true,
+            characterDataOldValue: true
+        });
+
+        console.info("[DOM Observer] installed");
+    })();
+"""
+
+# wait for DOM quiet - register DOM observer in CDP
+def register_dom_observer(webdriver: utils_seleniumxp._WebDriver) -> str:
     """
     register_dom_observer - inject javascript for DOM observer with every new document / page load
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
 
-    Return
+    Returns:
         str: registration ID in CDP for DOM observer
     """
 
-    if getattr(webdriver, "_dom_observer_id", None):
-        return webdriver._dom_observer_id
+    observer_id = getattr(webdriver, "_dom_observer_id", None)
+    if observer_id:
+        # ensure DOM observer is also installed in current document
+        install_dom_observer(webdriver)
+        return observer_id
 
-    script_dom_observer = """
-        (() => {
-            if (window.__domObserver) {
-                return;
-            }
-
-            window.__domActivity = {
-                lastMutation: Date.now(),
-                count: 0
-            };
-
-            window.__domObserver = new MutationObserver(() => {
-                window.__domActivity.lastMutation = Date.now();
-                window.__domActivity.count++;
-            });
-
-            const startObserver = () => {
-                if (document.documentElement) {
-                    window.__domObserver.observe(
-                        document.documentElement,
-                        {
-                            childList: true,
-                            subtree: true,
-                            attributes: true,
-                            characterData: true
-                        }
-                    );
-                }
-            };
-
-            startObserver();
-        })();
-    """
-
+    webdriver_unwrapped_ensured = _unwrap_webdriver(webdriver)
     try:
         result = webdriver.execute_cdp_cmd(
             "Page.addScriptToEvaluateOnNewDocument",
             {"source": script_dom_observer}
         )
+        observer_id = result["identifier"]
+        # save ID immediately to allow rollback
+        webdriver_unwrapped_ensured._dom_observer_id = observer_id
+        # also install in the current document
+        webdriver.execute_script(script_dom_observer)
     except Exception as exc:
+        if observer_id:
+            with contextlib.suppress(Exception):
+                webdriver.execute_cdp_cmd("Page.removeScriptToEvaluateOnNewDocument", {"identifier": observer_id})
+            webdriver_unwrapped_ensured._dom_observer_id = None
         err_msg = "DOM observer registration requires CDP support."
         raise RuntimeError(err_msg) from exc
 
-    webdriver._dom_observer_id = result["identifier"]
+    return webdriver_unwrapped_ensured._dom_observer_id
 
-    return result["identifier"]
-
-def unregister_dom_observer(webdriver, observer_id: str | None = None) -> None:
+# wait for DOM quiet - unregister DOM observer
+def unregister_dom_observer(webdriver: utils_seleniumxp._WebDriver, observer_id: str | None = None) -> None:
     """
-    unregister_dom_observer - unregister javascript for intsallation of DOM observer with every new document / page load
+    unregister_dom_observer - unregister javascript for installation of DOM observer with every new document / page load
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
         observer_id(Optional str): observer id
     """
 
-    observer_id = observer_id or getattr(webdriver, "_dom_observer_id", None)
+    webdriver_unwrapped_ensured = getattr(webdriver, "_driver", webdriver)
+
+    observer_id = observer_id or getattr(webdriver_unwrapped_ensured, "_dom_observer_id", None)
     if not observer_id:
         return
 
@@ -802,9 +932,10 @@ def unregister_dom_observer(webdriver, observer_id: str | None = None) -> None:
         err_msg = "DOM observer unregistration requires CDP support."
         raise RuntimeError(err_msg) from exc
 
-    webdriver._dom_observer_id = None
+    webdriver_unwrapped_ensured._dom_observer_id = None
 
-def install_dom_observer(webdriver) -> None:
+# wait for DOM quiet - install DOM observer in current document
+def install_dom_observer(webdriver: utils_seleniumxp._WebDriver) -> None:
     """
     install_dom_observer - inject javascript for DOM observer in current document
     Note: is destroyed after every new page load
@@ -813,56 +944,30 @@ def install_dom_observer(webdriver) -> None:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
 
-    script_dom_observer = """
-        (() => {
-            if (window.__domObserver) {
-                return;
-            }
-
-            window.__domActivity = {
-                lastMutation: Date.now(),
-                count: 0
-            };
-
-            window.__domObserver = new MutationObserver(() => {
-                window.__domActivity.lastMutation = Date.now();
-                window.__domActivity.count++;
-            });
-
-            window.__domObserver.observe(
-                document.documentElement,
-                {
-                    childList: true,
-                    subtree: true,
-                    attributes: true,
-                    characterData: true
-                }
-            );
-        })();
-    """
-
     webdriver.execute_script(script_dom_observer)
 
 # wait for DOM quiet - uninstall DOM observer
-def uninstall_dom_observer(webdriver) -> None:
+def uninstall_dom_observer(webdriver: utils_seleniumxp._WebDriver) -> None:
     """
     uninstall_dom_observer - uninstall DOM observer
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
     """
+    if check_dom_observer(webdriver):
+        webdriver.execute_script("""
+            if (window.__domObserver) {
+                window.__domObserver.disconnect();
+                window.__domObserver = null;
+            }
 
-    script_dom_observer = """
-        if (window.__domObserver) {
-            window.__domObserver.disconnect();
-            window.__domObserver = null;
-        }
-    """
-
-    webdriver.execute_script(script_dom_observer)
+            if (window.__domActivity) {
+                window.__domActivity.installed = false;
+            }
+    """)
 
 # wait for DOM quiet - check DOM observer
-def check_dom_observer(webdriver) -> bool:
+def check_dom_observer(webdriver: utils_seleniumxp._WebDriver) -> bool:
     """
     check_dom_observer - check DOM observer if installed
 
@@ -872,25 +977,61 @@ def check_dom_observer(webdriver) -> bool:
     Returns:
         bool: check flag if DOM observer installed
     """
+    status = get_dom_observer_status(webdriver)
+    if status is not None:
+        return status["observer_exists"] and status["activity_exists"] and status["installed"]
+    else:
+        return False
 
-    script_dom_observer = """
-        return {
-            url: window.location.href,
-            activity_exists: !!window.__domActivity,
-            observer_exists: !!window.__domObserver,
-            last_mutation: window.__domActivity?.lastMutation ?? null,
-            mutation_count: window.__domActivity?.count ?? null,
-            document_ready: document.readyState
-        };
+# wait for DOM quiet - get DOM observer status
+def get_dom_observer_status(webdriver: utils_seleniumxp._WebDriver) -> dict | None:
+    """
+    get_dom_observer_status - get DOM observer statistics as help for debugging
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+
+    Returns:
+        dict | None : status of DOM observer if installed else None
     """
 
-    check = webdriver.execute_script(script_dom_observer)
-    return check["observer_exists"] and check["activity_exists"]
+    if check_dom_observer(webdriver):
+        return webdriver.execute_script("""
+            return {
+                installed: window.__domActivity?.installed ?? false,
+                observer_exists: !!window.__domObserver,
+                activity_exists: !!window.__domActivity,
+                logging: window.__domActivity?.logging ?? false,
+                lastMutation: window.__domActivity?.lastMutation ?? null,
+                count: window.__domActivity?.count ?? 0,
+                url: location.href,
+                readyState: document.readyState
+            };
+        """)
+    else:
+        return None
+
+# wait for DOM quiet - switch DOM observer console logging
+def set_dom_observer_logging(webdriver: utils_seleniumxp._WebDriver, enabled: bool = True) -> None:
+    """
+    set_dom_observer_logging - enable or disable DOM observer console logging if installed else None
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+        enabled (bool): switch for logging on/off
+    """
+    if check_dom_observer(webdriver):
+        webdriver.execute_script("""
+            if (window.__domActivity) {
+                window.__domActivity.logging = arguments[0];
+            }
+        """,
+        enabled)
 
 # wait for DOM quiet
-def wait_for_dom_quiet(webdriver, quiet_ms: int = 500, timeout: float = 15) -> None:
+def wait_for_dom_quiet(webdriver: utils_seleniumxp._WebDriver, quiet_ms: int = 500, timeout: float = 15) -> None:
     """
-    wait_for_dom_quiet - wait for quiet DOM i.e. no DOM change within quiet period
+    wait_for_dom_quiet - wait for quiet DOM i.e. no DOM change within quiet period if DOM observer installed
 
     Args:
         webdriver (utils_seleniumxp._WebDriver): webdriver object
@@ -898,22 +1039,39 @@ def wait_for_dom_quiet(webdriver, quiet_ms: int = 500, timeout: float = 15) -> N
         timeout (float): timeout period. Defaults to 15
     """
 
-    utils_seleniumxp.WebDriverWait(webdriver, timeout).until(
-        lambda d: d.execute_script("return window.__domActivity && (Date.now() - window.__domActivity.lastMutation >= arguments[0]);", quiet_ms)
-    )
+    if timeout * 1000 < quiet_ms:
+        timeout = quiet_ms / 1000 + 1
+    if check_dom_observer(webdriver):
+        utils_seleniumxp.WebDriverWait(webdriver, timeout).until(
+            lambda d: d.execute_script("return window.__domActivity && (Date.now() - window.__domActivity.lastMutation >= arguments[0]);", quiet_ms)
+        )
+
+def wait4DOMquiet(webdriver: utils_seleniumxp._WebDriver, quiet_ms: int = 500, timeout: float = 15) -> None:
+    """
+    wait4DOMquiet - wait for quiet DOM i.e. no DOM change within quiet period if DOM observer installed
+
+    Args:
+        webdriver (utils_seleniumxp._WebDriver): webdriver object
+        quiet_ms (int): ms DOM should be quiet. Defaults to 500.
+        timeout (float): timeout period. Defaults to 15
+    """
+    wait_for_dom_quiet(webdriver, quiet_ms, timeout)
 
 # direct setattr instead of mixin-object but avoid name conflict
 if not utils_seleniumxp.mixinactive:
-    setattr(utils_seleniumxp._WebDriver, "wait4AJAX", wait4AJAX)
-    setattr(utils_seleniumxp._WebDriver, "wait4HTMLstable", wait4HTMLstable)
-    setattr(utils_seleniumxp._WebDriver, "register_dom_observer", install_dom_observer)
-    setattr(utils_seleniumxp._WebDriver, "unregister_dom_observer", uninstall_dom_observer)
+    setattr(utils_seleniumxp._WebDriver, "wait_for_AJAX", wait_for_AJAX)
+    setattr(utils_seleniumxp._WebDriver, "wait4AJAX", wait_for_AJAX)
+    setattr(utils_seleniumxp._WebDriver, "wait_for_html_Lstable", wait_for_html_stable)
+    setattr(utils_seleniumxp._WebDriver, "wait4HTMLstable", wait_for_html_stable)
+    setattr(utils_seleniumxp._WebDriver, "register_dom_observer", register_dom_observer)
+    setattr(utils_seleniumxp._WebDriver, "unregister_dom_observer", unregister_dom_observer)
     setattr(utils_seleniumxp._WebDriver, "install_dom_observer", install_dom_observer)
     setattr(utils_seleniumxp._WebDriver, "uninstall_dom_observer", uninstall_dom_observer)
     setattr(utils_seleniumxp._WebDriver, "check_dom_observer", check_dom_observer)
-    setattr(utils_seleniumxp._WebDriver, "wait4DOMquiet", wait_for_dom_quiet)
+    setattr(utils_seleniumxp._WebDriver, "get_dom_observer_status", get_dom_observer_status)
+    setattr(utils_seleniumxp._WebDriver, "set_dom_observer_logging", set_dom_observer_logging)
     setattr(utils_seleniumxp._WebDriver, "wait_for_dom_quiet", wait_for_dom_quiet)
-
+    setattr(utils_seleniumxp._WebDriver, "wait4DOMquiet", wait_for_dom_quiet)
 
 # extended wait for page load - source from ObeyTheTestingGoat
 @contextlib.contextmanager
