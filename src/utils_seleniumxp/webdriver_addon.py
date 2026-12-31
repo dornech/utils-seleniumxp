@@ -25,7 +25,7 @@ Webdriver extensions include:
 # ruff: noqa: B010, E301, E305, E501, F403, F405, PLR0904, PLR0914, PLR0917, PLR1702, PLR5501, PLW0717, RUF075, RUF105, S101, SIM102, TID252
 #
 # disable mypy errors
-# mypy: disable-error-code = "no-any-return, attr-defined, unused-ignore"
+# mypy: disable-error-code = "no-any-return, attr-defined, union-attr, unused-ignore"
 
 # fmt: off
 
